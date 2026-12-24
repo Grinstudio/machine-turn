@@ -5,6 +5,15 @@ be shared, such as a video card, a single-seat licence or a benchmark that must 
 
 Node.js 22 or later, no dependencies, no server. One file: [`src/turn.mjs`](src/turn.mjs).
 
+## In plain words
+
+Think of one meeting room and several teams. Without a booking list people walk in on each other. This
+is the booking list for a computer: a heavy job takes a ticket, waits for its turn, runs alone and
+leaves. If a job crashes, the next one notices and goes in.
+
+Useful when several people, scripts or AI agents share one machine with one video card, and tests fail
+or slow down only because something else was running.
+
 ## The problem
 
 Several terminals, scripts and AI coding agents work on one computer and start GPU or browser jobs
@@ -43,6 +52,21 @@ try { await render(); } finally { turn.release(); }
 | One script runs ten short jobs in a row | jobs with the same `MACHINE_TURN_GROUP` go together, for at most 5 minutes; then others go first |
 
 All times can be changed through options or `MACHINE_TURN_*` variables; see `config()` in the source.
+
+## Why it is built this way
+
+- **Plain files, no server.** A queue service would have to be installed, started and kept alive, and it
+  could crash too. A folder is always there, and you can open it and see who holds the turn.
+- **The operating system settles the races.** Creating a file exclusively and renaming a file succeed for
+  one process only. The two dangerous moments, taking the turn and breaking a dead lock, rest on these.
+- **Two signs of life.** A process id shows at once that the holder died. A heartbeat shows that it froze,
+  which a process id cannot show.
+- **Fair, but not wasteful.** Strict order would make a script with ten short jobs wait ten times. A group
+  keeps the turn between its jobs, with a time limit so that others are not starved.
+- **Nothing to change in the job.** Put `run … --` in front of an existing command and its exit code still
+  comes through.
+
+The price: it relies on good manners. A program that does not ask is not stopped.
 
 ## Tests
 
