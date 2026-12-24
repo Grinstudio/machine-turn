@@ -1,0 +1,11 @@
+{
+  "name": "machine-turn",
+  "version": "1.0.0",
+  "description": "One heavy job at a time on this machine: a crash-safe lock with a fair queue, in plain files",
+  "private": true,
+  "type": "module",
+  "exports": "./src/turn.mjs",
+  "bin": { "machine-turn": "./src/turn.mjs" },
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test \"test/*.test.mjs\"" }
+}
