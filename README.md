@@ -14,13 +14,14 @@ lock file is not enough: a killed process leaves it behind, and whoever polls fa
 ## Use
 
 ```
-node src/turn.mjs run --label "render tests" --max-wait 30 -- npm run render-tests
+node src/turn.mjs run --label "render tests" --max-wait 30 -- node render-tests.mjs
 node src/turn.mjs status
 node src/turn.mjs clean
 ```
 
 `run` waits for its turn, runs the command, passes its exit code on and gives the turn back. Exit code 7
-means that it waited longer than `--max-wait` minutes.
+means that it waited longer than `--max-wait` minutes. The command is started without a shell, so on Windows
+`.cmd` tools need one: `-- cmd /c npm run render-tests`.
 
 ```js
 import { acquireTurn } from './src/turn.mjs';
@@ -55,6 +56,8 @@ order. Every test uses its own temporary folder.
 ## Limits
 
 - It is cooperative: a program that does not ask for the turn is not stopped.
+- If the `run` process itself is killed by force, the job that it started can outlive it, and the next in
+  line starts next to that job.
 - One machine and a local disk. Network folders are not supported: process ids mean nothing on another
   computer.
 - After a lock has been judged stale there is a very short window in which a frozen holder can wake up
