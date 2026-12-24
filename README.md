@@ -70,4 +70,4 @@ one computer. The code was written with AI coding agents under my direction.
 
 ## Licence
 
-To be decided. <!-- TODO-LICENCE -->
+[MIT](LICENSE)
